@@ -140,7 +140,7 @@ class TestConnectorInfoSanity:
                 f"Connector logo is invalid. Small logo value: '{small_logo}'; Large logo value: '{large_logo}'")
 
     def verify_connector_docs_link(self):
-        doc_link = self.connector_info.get("help_online", "").strip()
+        doc_link = (self.connector_info.get("help_online") or "").strip()
 
         if doc_link and doc_link.startswith("https://docs.fortinet.com/document/fortisoar"):
             self.append_correct("Connector doc link is available and valid.")
@@ -150,7 +150,7 @@ class TestConnectorInfoSanity:
             self.append_wrong(f"Connector doc link is missing.")
 
     def verify_configurations(self):
-        fields = self.connector_info.get("configuration", {}).get("fields")
+        fields = (self.connector_info.get("configuration") or {}).get("fields") or []
         for field in fields:
             self.verify_parameter("Configurations", field)
 
@@ -159,7 +159,7 @@ class TestConnectorInfoSanity:
         self.verify_operation_title(operation)
         self.verify_operation_category(operation)
 
-        for param in operation.get("parameters"):
+        for param in operation.get("parameters") or []:
             self.verify_parameter(operation.get("title"), param)
 
     def verify_operation_name(self, operation):
@@ -242,8 +242,9 @@ class TestConnectorInfoSanity:
             self.append_correct(f"Operation: '{op_name}' -> Params: '{p_name}' -> Params description is available.")
         else:
             self.append_wrong(f"Operation: '{op_name}' -> Params: '{p_name}' -> Params descriptions is missing.")
+            return
 
-        if len(p_desc) < len(p_name) * 3:
+        if len(p_desc) < len(p_name or "") * 3:
             self.append_wrong(f"Operation: '{op_name}' -> Params: '{p_name}' -> Params descriptions is short.")
 
 
